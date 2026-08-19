@@ -64,3 +64,5 @@ cypress/
 └── fixtures/
     └── products.json
 ```
+
+<!-- lastupdate: 2026-08-18 21:18 -->
