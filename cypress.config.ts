@@ -16,5 +16,12 @@ export default defineConfig({
     env: {
       apiUrl: 'https://practicesoftwaretesting.com/api',
     },
+    reporter: 'mochawesome',
+    reporterOptions: {
+      reportDir: 'cypress/results',
+      overwrite: false,
+      html: false,
+      json: true,
+    },
   },
 });
