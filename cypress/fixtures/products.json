@@ -1,0 +1,24 @@
+{
+  "products": [
+    {
+      "name": "Hammer",
+      "searchTerm": "hammer",
+      "price": 29.99
+    },
+    {
+      "name": "Nail",
+      "searchTerm": "nail",
+      "price": 9.99
+    }
+  ],
+  "users": {
+    "valid": {
+      "email": "test@example.com",
+      "password": "password123"
+    },
+    "invalid": {
+      "email": "invalid@email.com",
+      "password": "wrongpassword"
+    }
+  }
+}
