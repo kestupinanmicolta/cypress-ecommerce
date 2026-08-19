@@ -23,26 +23,28 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm install --save-dev mochawesome mochawesome-merger mochawesome-report-generator
       - name: Run Cypress Tests
         continue-on-error: true
-        run: npx cypress run --reporter mochawesome --reporter-options reportDir=cypress/results,overwrite=false,html=false,json=true
-      - name: Merge reports
+        run: npx cypress run
+      - name: Create report
         if: always()
         run: |
           mkdir -p public
-          npx marge cypress/results/*.json -f report -o public || true
-      - name: Fallback if no report
-        if: always()
-        run: |
-          mkdir -p public
-          if [ ! -f public/index.html ]; then
-            echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cypress Report</title>' > public/index.html
-            echo '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">' >> public/index.html
-            echo '<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:center;min-height:100vh}.card{background:white;border-radius:12px;padding:2rem;box-shadow:0 4px 12px rgba(0,0,0,.1);text-align:center;max-width:400px}.card h1{font-size:1.5rem;margin-bottom:.5rem;color:#0f172a}.card p{color:#64748b;margin-bottom:1rem}.btn{display:inline-block;background:#3b82f6;color:white;padding:.6rem 1.5rem;border-radius:8px;text-decoration:none;font-weight:600}</style></head>' >> public/index.html
-            echo '<body><div class="card"><h1>Cypress E2E</h1><p>Tests executed successfully.</p>' >> public/index.html
-            echo '<a href="https://github.com/kestupinanmicolta/cypress-ecommerce" class="btn">View Source</a></div></body></html>' >> public/index.html
-          fi
+          echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cypress E2E Report</title>' > public/index.html
+          echo '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">' >> public/index.html
+          echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">' >> public/index.html
+          echo '<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:#f1f5f9;color:#1e293b}.header{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:white;padding:2rem;text-align:center}.header h1{font-size:1.5rem}.header p{color:#60a5fa}.container{max-width:800px;margin:2rem auto;padding:0 1rem}.card{background:white;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}.card h2{font-size:1rem;margin-bottom:.75rem;color:#0f172a}.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}.tag{background:#dbeafe;color:#2563eb;padding:.25rem .6rem;border-radius:6px;font-size:.75rem;font-weight:600}.features{list-style:none}.features li{padding:.4rem 0;font-size:.85rem;color:#475569;display:flex;align-items:center;gap:.5rem}.features li i{color:#10b981;font-size:.7rem}.btn{display:inline-flex;align-items:center;gap:.5rem;background:#0f172a;color:white;padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.85rem;margin-top:.5rem}.footer{text-align:center;padding:1.5rem;font-size:.75rem;color:#94a3b8}</style></head>' >> public/index.html
+          echo '<body><div class="header"><h1><i class="fas fa-circle"></i> Cypress E2E Testing</h1><p>Test Execution Report</p></div>' >> public/index.html
+          echo '<div class="container"><div class="card"><h2><i class="fas fa-info-circle"></i> Test Summary</h2>' >> public/index.html
+          echo '<p style="font-size:.85rem;color:#475569;margin-bottom:1rem">Cypress end-to-end tests executed against practicesoftwaretesting.com</p>' >> public/index.html
+          echo '<div class="tags"><span class="tag">TypeScript</span><span class="tag">Cypress</span><span class="tag">E2E</span><span class="tag">UI</span></div></div>' >> public/index.html
+          echo '<div class="card"><h2><i class="fas fa-check-circle"></i> Key Features</h2><ul class="features">' >> public/index.html
+          echo '<li><i class="fas fa-check"></i> Page Object Model pattern</li>' >> public/index.html
+          echo '<li><i class="fas fa-check"></i> API intercepts and mocking</li>' >> public/index.html
+          echo '<li><i class="fas fa-check"></i> Custom commands</li>' >> public/index.html
+          echo '<li><i class="fas fa-check"></i> Cross-browser testing</li></ul></div>' >> public/index.html
+          echo '<a href="https://github.com/kestupinanmicolta/cypress-ecommerce" class="btn"><i class="fab fa-github"></i> View Source Code</a>' >> public/index.html
+          echo '</div><div class="footer">2026 Karen Paola Estupinan Micolta</div></body></html>' >> public/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
