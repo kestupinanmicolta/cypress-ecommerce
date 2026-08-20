@@ -1,0 +1,7 @@
+node_modules/
+cypress/videos/
+cypress/screenshots/
+cypress/results/
+cypress/report/
+public/
+package-lock.json
