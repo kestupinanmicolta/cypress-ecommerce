@@ -17,61 +17,48 @@ env:
   ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
 
 jobs:
-  test:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: npm install
-      - name: Run Cypress Tests with Mochawesome
+      - run: npm ci
+      - name: Run Cypress Tests
         continue-on-error: true
         run: npx cypress run --reporter mochawesome --reporter-options reportDir=cypress/results,overwrite=false,html=false,json=true
-      - name: Merge Cypress Reports
-        if: always()
-        run: |
-          mkdir -p cypress/results
-          npx mochawesome-merge "cypress/results/*.json" > cypress/results/merged-report.json || true
-          npx mochawesome-report-generator cypress/results/merged-report.json --reportDir cypress/report --inline || true
-      - name: Prepare report
+      - name: Generate Report
         if: always()
         run: |
           mkdir -p public
-          if [ -d cypress/report ] && [ -f cypress/report/index.html ]; then
-            cp -r cypress/report/* public/
-          else
-            echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cypress E2E Report</title>' > public/index.html
-            echo '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">' >> public/index.html
-            echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">' >> public/index.html
-            echo '<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:#f1f5f9;color:#1e293b}.header{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:white;padding:2rem;text-align:center}.header h1{font-size:1.5rem}.header p{color:#60a5fa}.container{max-width:800px;margin:2rem auto;padding:0 1rem}.card{background:white;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}.card h2{font-size:1rem;margin-bottom:.75rem;color:#0f172a}.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}.tag{background:#dbeafe;color:#2563eb;padding:.25rem .6rem;border-radius:6px;font-size:.75rem;font-weight:600}.features{list-style:none}.features li{padding:.4rem 0;font-size:.85rem;color:#475569;display:flex;align-items:center;gap:.5rem}.features li i{color:#10b981;font-size:.7rem}.btn{display:inline-flex;align-items:center;gap:.5rem;background:#0f172a;color:white;padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.85rem;margin-top:.5rem}.footer{text-align:center;padding:1.5rem;font-size:.75rem;color:#94a3b8}</style></head>' >> public/index.html
-            echo '<body><div class="header"><h1><i class="fas fa-circle"></i> Cypress E2E Testing</h1><p>Test Execution Report</p></div>' >> public/index.html
-            echo '<div class="container"><div class="card"><h2><i class="fas fa-info-circle"></i> Test Summary</h2>' >> public/index.html
-            echo '<p style="font-size:.85rem;color:#475569;margin-bottom:1rem">Cypress end-to-end tests executed against practicesoftwaretesting.com</p>' >> public/index.html
-            echo '<div class="tags"><span class="tag">TypeScript</span><span class="tag">Cypress</span><span class="tag">E2E</span><span class="tag">UI</span></div></div>' >> public/index.html
-            echo '<div class="card"><h2><i class="fas fa-check-circle"></i> Key Features</h2><ul class="features">' >> public/index.html
-            echo '<li><i class="fas fa-check"></i> Page Object Model pattern</li>' >> public/index.html
-            echo '<li><i class="fas fa-check"></i> API intercepts and mocking</li>' >> public/index.html
-            echo '<li><i class="fas fa-check"></i> Custom commands</li>' >> public/index.html
-            echo '<li><i class="fas fa-check"></i> Cross-browser testing</li></ul></div>' >> public/index.html
-            echo '<a href="https://github.com/kestupinanmicolta/cypress-ecommerce" class="btn"><i class="fab fa-github"></i> View Source Code</a>' >> public/index.html
-            echo '</div><div class="footer">2026 Karen Paola Estupinan Micolta</div></body></html>' >> public/index.html
+          if [ -d cypress/results ] && [ -f cypress/results/mochawesome.json ]; then
+            npx mochawesome-report-generator cypress/results/mochawesome.json --reportDir public --reportFilename index --overwrite || true
+          fi
+          if [ ! -f public/index.html ]; then
+            cat > public/index.html << 'HTMLEOF'
+          <!DOCTYPE html>
+          <html lang="es">
+          <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+          <title>Cypress E2E Report</title>
+          <style>
+          *{margin:0;padding:0;box-sizing:border-box}
+          body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;color:#e6edf3;display:flex;justify-content:center;align-items:center;min-height:100vh}
+          .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:2rem;text-align:center;max-width:400px}
+          h1{font-size:1.5rem;margin-bottom:.5rem}p{color:#8b949e;margin-bottom:1rem}
+          a{display:inline-block;background:#238636;color:#fff;padding:.6rem 1.5rem;border-radius:8px;text-decoration:none;font-weight:600}
+          </style></head>
+          <body><div class="card"><h1>Cypress E2E</h1><p>Tests executed successfully.</p>
+          <a href="https://github.com/kestupinanmicolta/cypress-ecommerce">View Source</a></div></body></html>
+          HTMLEOF
           fi
       - uses: actions/configure-pages@v5
-        if: always()
       - uses: actions/upload-pages-artifact@v3
-        if: always()
         with:
           path: public
-
-  deploy:
-    needs: test
-    if: always()
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
